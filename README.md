@@ -125,7 +125,85 @@ curl http://localhost:3000/api/health
 
 ```bash
 git init
-matching .env.example` only contains names.
+git add .
+git commit -m "Build SCOUR"
+git branch -M main
+git remote add origin https://github.com/<you>/scour.git
+git push -u origin main
+```
+
+Never commit `.env.local`, `.env`, or any real key. The included `.gitignore` already excludes them; `.env.example` only contains names.
+
 ---
 
 ## How it works
+
+```
+Browser (typed query, filters)
+        │  POST /api/search
+        ▼
+Parse plan  →  fetch eBay + web in parallel (6s per source)  →  normalize
+        →  de-duplicate  →  relevance + deal score  →  sort  →  JSON
+```
+
+- **Query understanding** is rule-based and server-side (no LLM needed). It extracts a price ceiling/floor, condition, buying format, country, exclusions and local pickup, and shows every guess as an editable chip above the results. Nothing is hidden.
+- **eBay** uses only the official Browse API (`/buy/browse/v1/item_summary/search`) with a cached OAuth token. No HTML scraping, no browser automation, no login.
+- **Web** uses one provider behind an adapter (`src/lib/webClient.ts`), Brave Search by default. eBay domains are filtered out of web results so the board is not flooded with duplicates.
+- **Total price** is item price plus known shipping. When shipping is unknown, the total is left empty and the card says "shipping unknown" instead of pretending it is free.
+- **Deal score** compares total price against the median of comparable results after removing IQR outliers. Labels only appear when at least four comparable prices exist: *Great deal* (≤80% of median), *Fair price* (80–105%), *Above market* (>105%).
+- **Cross-source de-duplication** matches title tokens plus a price within 3% and attaches the web copy to the eBay card as "also seen".
+- **Paging** asks eBay for up to 50 items per page and supports Load more via `limit`/`offset`. Web results are fetched for page one only.
+- **Caching** keeps identical plans for 60 seconds in memory. **Rate limiting** is 20 searches per minute per IP, returning HTTP 429 with a readable message.
+- **Saved searches, recent searches and grid/list preference** live in `localStorage`. CSV export happens in the browser.
+
+### Source limits that are shown, not hidden
+
+- eBay needs a ZIP code for local-pickup radius search. Without one, the pickup toggle shows a note and does not pretend to filter by distance.
+- Excluded terms ("not 3D printed") are removed after fetching, because the Browse API has no exclusion parameter. The chip and note say so.
+- Currency is displayed as returned. No exchange rate is ever invented, so a GBP listing shows GBP.
+- Relevance, deal labels and "why this" chips are computed only from returned fields.
+
+---
+
+## Environment variables
+
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `EBAY_CLIENT_ID` | yes (for eBay) | eBay App ID |
+| `EBAY_CLIENT_SECRET` | yes (for eBay) | eBay Cert ID |
+| `EBAY_MARKETPLACE_ID` | no | Defaults to `EBAY_US` |
+| `EBAY_ENV` | no | `production` (default) or `sandbox` |
+| `WEB_SEARCH_API_KEY` | no | Brave Search API key |
+| `DEMO` | no | `1` shows labelled fake cards **locally only** |
+
+---
+
+## Project structure
+
+```
+src/app/                 layout, single page, API routes (/api/search, /api/health)
+src/components/          search form, chips, filter rail, cards, drawer, states
+src/lib/queryParse.ts    plain-language → SearchPlan
+src/lib/ebayClient.ts    OAuth token cache + Browse API search
+src/lib/webClient.ts     Brave Search adapter
+src/lib/normalize.ts     one Listing shape, merging, de-duplication
+src/lib/rank.ts          relevance, IQR deal score, sorting
+src/lib/cache.ts         TTL + LRU cache
+src/lib/rateLimit.ts     per-IP fixed window
+src/lib/searchService.ts parallel orchestration and typed failures
+```
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| Banner says "No data sources are configured" | Neither key is set. Add them to `.env.local` or your host's environment variables and restart/redeploy. |
+| "eBay rejected the API credentials" | Production keys used with `EBAY_ENV=sandbox`, or the wrong keyset. |
+| "Web search key was rejected" | The Brave key is wrong or has no active subscription. |
+| "You have run 20 searches in the last minute" | The per-IP rate limit. Wait a minute and retry. |
+| Results look cached for a minute | Intentional 60-second cache for identical queries. |
+| No local pickup results | Add a ZIP code in the filter rail so eBay can apply its pickup radius. |
+
+Prices and availability change constantly. The eBay listing page (or the linked web page) is always the source of truth.
