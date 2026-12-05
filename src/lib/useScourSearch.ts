@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { ApiErrorBody, FilterOverrides, Listing, SearchResponse } from "./types";
+import type { ApiErrorBody, FilterOverrides, Listing, SearchPlan, SearchResponse } from "./types";
 
 export type SearchMode = "new" | "refine" | "page";
 export type SearchStatus = "idle" | "loading" | "refreshing" | "ready" | "error";
@@ -16,6 +16,8 @@ export interface RunParams {
 export interface UseSearchResult {
   data: SearchResponse | null;
   error: ApiErrorBody["error"] | null;
+  /** The parsed plan returned with a failed search, so chips can still show. */
+  errorPlan: SearchPlan | null;
   status: SearchStatus;
   run: (params: RunParams) => Promise<void>;
   retry: () => void;
@@ -26,6 +28,14 @@ function isSearchResponse(value: unknown): value is SearchResponse {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
   return Array.isArray(candidate.listings) && typeof candidate.plan === "object" && candidate.plan !== null;
+}
+
+function readPlan(payload: unknown): SearchPlan | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const candidate = (payload as { plan?: unknown }).plan;
+  if (typeof candidate !== "object" || candidate === null) return null;
+  const plan = candidate as SearchPlan;
+  return typeof plan.keywords === "string" && Array.isArray(plan.conditions) ? plan : null;
 }
 
 function readError(payload: unknown, status: number): ApiErrorBody["error"] {
@@ -55,6 +65,7 @@ function countSources(listings: Listing[]): SearchResponse["counts"] {
 export function useScourSearch(): UseSearchResult {
   const [data, setData] = useState<SearchResponse | null>(null);
   const [error, setError] = useState<ApiErrorBody["error"] | null>(null);
+  const [errorPlan, setErrorPlan] = useState<SearchPlan | null>(null);
   const [status, setStatus] = useState<SearchStatus>("idle");
   const abortRef = useRef<AbortController | null>(null);
   const lastParams = useRef<RunParams | null>(null);
@@ -67,6 +78,7 @@ export function useScourSearch(): UseSearchResult {
 
     setStatus(params.mode === "new" ? "loading" : "refreshing");
     setError(null);
+    setErrorPlan(null);
 
     try {
       const response = await fetch("/api/search", {
@@ -84,6 +96,7 @@ export function useScourSearch(): UseSearchResult {
 
       if (!response.ok) {
         setError(readError(payload, response.status));
+        setErrorPlan(readPlan(payload));
         setStatus("error");
         return;
       }
@@ -135,8 +148,9 @@ export function useScourSearch(): UseSearchResult {
     lastParams.current = null;
     setData(null);
     setError(null);
+    setErrorPlan(null);
     setStatus("idle");
   }, []);
 
-  return { data, error, status, run, retry, reset };
+  return { data, error, errorPlan, status, run, retry, reset };
 }
