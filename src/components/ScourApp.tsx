@@ -34,7 +34,7 @@ import { StatusBar } from "./StatusBar";
 import { ConfigBanner, EmptyPanel, ErrorPanel, InlineError, ResultsBanner, SkeletonResults } from "./States";
 
 export function ScourApp() {
-  const { data, error, status, run, retry, reset } = useScourSearch();
+  const { data, error, errorPlan, status, run, retry, reset } = useScourSearch();
   const [query, setQuery] = useState("");
   const [overrides, setOverrides] = useState<FilterOverrides>({});
   const recent = useSyncExternalStore(recentStore.subscribe, recentStore.getSnapshot, () => NO_RECENT);
@@ -91,6 +91,11 @@ export function ScourApp() {
   }, []);
 
   const visiblePlan = useMemo(() => (data ? applyOverrides(data.plan, overrides) : null), [data, overrides]);
+  // When every source fails we still show what SCOUR understood from the query.
+  const failedPlan = useMemo(
+    () => (!data && errorPlan ? applyOverrides(errorPlan, overrides) : null),
+    [data, errorPlan, overrides],
+  );
   const activeCount = visiblePlan ? activeFilterCount(visiblePlan) : 0;
   const busy = status === "loading" || status === "refreshing";
   const hasSearched = query.length > 0 || data !== null || error !== null;
@@ -283,7 +288,14 @@ export function ScourApp() {
           <main id="results" className="shell pb-10 pt-4" aria-busy={busy}>
             {status === "loading" ? <SkeletonResults /> : null}
 
-            {error && !data ? <ErrorPanel error={error} onRetry={retry} busy={busy} /> : null}
+            {error && !data ? (
+              <>
+                {failedPlan ? (
+                  <PlanChips plan={failedPlan} onPatch={patchFilters} onOpenFilters={openFilters} />
+                ) : null}
+                <ErrorPanel error={error} onRetry={retry} busy={busy} />
+              </>
+            ) : null}
 
             {data ? (
               <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
