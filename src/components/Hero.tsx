@@ -63,7 +63,7 @@ export function Hero({ busy, recent, onSubmit, onDismissRecent }: HeroProps) {
               <button
                 type="button"
                 onClick={() => onSubmit(item)}
-                className="max-w-[220px] truncate text-left hover:text-accent"
+                className="max-w-[240px] truncate text-left hover:text-accent sm:max-w-[340px]"
                 title={item}
               >
                 {item}
