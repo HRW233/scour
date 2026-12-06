@@ -94,8 +94,10 @@ export function DetailDrawer({ listing, median, comparableCount, onClose }: Deta
               />
             </div>
           ) : (
-            <div className="media-empty mt-4 aspect-[4/3] rounded-lg border border-line">
-              <span>No image provided</span>
+            <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-lg border border-line bg-sunk">
+              <div className="media-empty">
+                <span>No image provided</span>
+              </div>
             </div>
           )}
 
