@@ -62,8 +62,8 @@ export function SearchForm({ activeQuery, busy, variant, onSubmit }: SearchFormP
           aria-describedby={error ? errorId : undefined}
           className={
             isHero
-              ? "min-w-0 flex-1 bg-transparent px-2 py-2.5 text-[17px] outline-none placeholder:text-faint"
-              : "min-w-0 flex-1 bg-transparent px-1 py-1.5 text-sm outline-none placeholder:text-faint"
+              ? "min-w-0 flex-1 bg-transparent px-2 py-2.5 text-[17px] outline-none placeholder:text-muted"
+              : "min-w-0 flex-1 bg-transparent px-1 py-1.5 text-sm outline-none placeholder:text-muted"
           }
         />
         <button
