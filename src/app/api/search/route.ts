@@ -3,6 +3,7 @@ import { z } from "zod";
 import { BUYING_FORMATS, CONDITIONS, SORTS, type ApiErrorBody } from "@/lib/types";
 import { performSearch } from "@/lib/searchService";
 import { checkRateLimit, clientKey } from "@/lib/rateLimit";
+import { corsHeaders, corsPreflight } from "@/lib/cors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,11 +50,16 @@ function errorResponse(status: number, body: ApiErrorBody, headers?: HeadersInit
   });
 }
 
+export function OPTIONS(request: Request): Response {
+  return corsPreflight(request);
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   const rate = checkRateLimit(clientKey(request.headers), RATE_LIMIT, RATE_WINDOW_MS);
   const rateHeaders = {
     "X-RateLimit-Limit": String(RATE_LIMIT),
     "X-RateLimit-Remaining": String(rate.remaining),
+    ...corsHeaders(request),
   };
 
   if (!rate.allowed) {
@@ -107,6 +113,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         "Cache-Control": "no-store",
         "X-Search-Cached": outcome.body.cached ? "hit" : "miss",
         ...rateHeaders,
+        ...corsHeaders(request),
       },
     });
   } catch {
