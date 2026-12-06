@@ -38,7 +38,7 @@ export function ResultCard({ listing, median, view, onOpen }: ResultCardProps) {
         aria-label={`Open details for ${listing.title}, ${formatMoney(showTotal ? total : listing.price, listing.currency)}`}
       />
 
-      <div className={`media ${isList ? "w-[118px] shrink-0 sm:w-[176px]" : ""}`}>
+      <div className={`media pointer-events-none ${isList ? "w-[118px] shrink-0 sm:w-[176px]" : ""}`}>
         {listing.imageUrl ? (
           <Image
             src={listing.imageUrl}
