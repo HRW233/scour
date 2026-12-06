@@ -103,7 +103,7 @@ export function ResultCard({ listing, median, view, onOpen }: ResultCardProps) {
           </p>
 
           {barPosition !== null ? (
-            <div className="deal-bar mt-1.5" aria-hidden>
+            <div className="deal-bar mt-1.5 w-[132px]" aria-hidden>
               <span style={{ left: `${barPosition}%` }} />
             </div>
           ) : null}
