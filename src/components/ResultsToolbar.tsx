@@ -1,31 +1,27 @@
 "use client";
 
 import type { SearchResponse } from "@/lib/types";
-import { BookmarkIcon, DownloadIcon, FilterIcon, GridIcon, ListIcon } from "./Icons";
+import { BookmarkIcon, DownloadIcon, GridIcon, ListIcon } from "./Icons";
 import { MedianSummary } from "./States";
 
 interface ResultsToolbarProps {
   data: SearchResponse;
   view: "grid" | "list";
-  activeCount: number;
   saved: boolean;
   busy: boolean;
   onView: (view: "grid" | "list") => void;
   onSave: () => void;
   onExport: () => void;
-  onOpenFilters: () => void;
 }
 
 export function ResultsToolbar({
   data,
   view,
-  activeCount,
   saved,
   busy,
   onView,
   onSave,
   onExport,
-  onOpenFilters,
 }: ResultsToolbarProps) {
   const { counts } = data;
 
@@ -45,10 +41,6 @@ export function ResultsToolbar({
       </p>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" className="btn lg:hidden" onClick={onOpenFilters}>
-          <FilterIcon width={14} height={14} />
-          Filters{activeCount > 0 ? ` · ${activeCount}` : ""}
-        </button>
         <button type="button" className="btn" onClick={onSave} disabled={saved}>
           <BookmarkIcon width={14} height={14} />
           {saved ? "Saved" : "Save search"}
