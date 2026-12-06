@@ -25,11 +25,16 @@ export function ConfigBanner({ ebay, web }: { ebay: boolean; web: boolean }) {
 
   return (
     <div className="border-b border-line bg-accent-soft">
-      <div className="shell flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2">
-        <span className="label text-accent-ink">Degraded mode</span>
-        <p className="text-[12px] leading-relaxed text-ink">
-          This deployment is missing {missing.join(" and ")}. Searches will explain the failure instead of inventing
-          listings. Add the values in your host&apos;s environment variables, then redeploy.
+      <div className="shell py-2.5">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="label text-accent-ink">Degraded mode</span>
+          <p className="max-w-[96ch] text-[13px] leading-relaxed text-ink">
+            Live sources are not connected — searches will explain the failure instead of inventing listings.
+          </p>
+        </div>
+        <p className="mt-0.5 max-w-[140ch] text-[11.5px] leading-relaxed text-muted">
+          Add <span className="font-mono text-[11px]">{missing.join(" and ")}</span> in your host&apos;s environment
+          variables, then redeploy.
         </p>
       </div>
     </div>
@@ -70,7 +75,7 @@ export function ErrorPanel({
   busy: boolean;
 }) {
   return (
-    <div role="alert" className="mt-4 rounded-xl border border-line-strong bg-surface p-5">
+    <div role="alert" className="mt-4 max-w-3xl rounded-xl border border-line-strong bg-surface p-5">
       <p className="label text-accent">Search failed</p>
       <h2 className="mt-2 text-[18px] font-semibold tracking-[-0.01em]">No results to show — and no pretending otherwise</h2>
       <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted">{error.message}</p>
@@ -139,7 +144,7 @@ export function EmptyPanel({
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[11.5px] leading-relaxed text-faint">
+      <p className="mt-4 text-[11.5px] leading-relaxed text-muted">
         Nothing is cached or fabricated to fill this space. Listings appear and disappear constantly on eBay.
       </p>
     </div>
