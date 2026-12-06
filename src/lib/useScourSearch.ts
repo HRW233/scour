@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { ApiErrorBody, FilterOverrides, Listing, SearchPlan, SearchResponse } from "./types";
+import { API_BASE } from "./apiBase";
 
 export type SearchMode = "new" | "refine" | "page";
 export type SearchStatus = "idle" | "loading" | "refreshing" | "ready" | "error";
@@ -81,7 +82,7 @@ export function useScourSearch(): UseSearchResult {
     setErrorPlan(null);
 
     try {
-      const response = await fetch("/api/search", {
+      const response = await fetch(`${API_BASE}/api/search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
