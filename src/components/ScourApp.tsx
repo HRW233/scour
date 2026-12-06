@@ -19,6 +19,7 @@ import {
   viewStore,
   type SavedSearch,
 } from "@/lib/storage";
+import { API_BASE } from "@/lib/apiBase";
 import { useScourSearch } from "@/lib/useScourSearch";
 import { downloadCsv } from "@/lib/csv";
 import { BookmarkIcon, CloseIcon, FilterIcon } from "./Icons";
@@ -53,7 +54,7 @@ export function ScourApp() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/health")
+    fetch(`${API_BASE}/api/health`)
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: unknown) => {
         if (!active || typeof payload !== "object" || payload === null) return;
@@ -320,13 +321,11 @@ export function ScourApp() {
                   <ResultsToolbar
                     data={data}
                     view={view}
-                    activeCount={activeCount}
                     saved={isSaved}
                     busy={busy}
                     onView={handleView}
                     onSave={saveCurrent}
                     onExport={exportCsv}
-                    onOpenFilters={openFilters}
                   />
 
                   {data.listings.length === 0 && visiblePlan ? (
@@ -375,8 +374,7 @@ export function ScourApp() {
             aria-label="Filters"
             className="absolute inset-y-0 left-0 w-[min(360px,92vw)] overflow-y-auto bg-paper p-3"
           >
-            <div className="mb-2 flex items-center justify-between">
-              <span className="label">Filters</span>
+            <div className="mb-2 flex items-center justify-end">
               <button type="button" className="btn btn-quiet h-8 w-8 p-0" onClick={() => setRailOpen(false)} aria-label="Close filters">
                 <CloseIcon width={18} height={18} />
               </button>
