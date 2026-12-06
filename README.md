@@ -1,5 +1,7 @@
 # SCOUR — eBay + web scourer
 
+**Live:** <https://scour-ou3k8y.freebuff.site> — the deployment currently runs without API keys, so searches explain the missing configuration instead of inventing listings.
+
 Describe what you want in plain English. SCOUR reads your request, searches live **eBay** listings and the **wider web** in parallel, then shows one ranked, de-duplicated board with real prices, shipping, total cost and direct links.
 
 Type things like:
